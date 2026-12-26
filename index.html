@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bemor187 MemeGen — Open Source Meme API</title>
+  <meta name="description" content="A clean, modern open-source meme generator API. Built on the excellent memegen foundation.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0f0f12;
+      --surface: #1a1a20;
+      --border: #2a2a32;
+      --text: #e8e8ed;
+      --muted: #9a9aa8;
+      --accent: #ff4d4d;
+      --accent2: #4d9fff;
+      --success: #3dd68c;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    header {
+      padding: 1.25rem 2rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(15,15,18,0.9);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(8px);
+    }
+    .logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 1.4rem;
+      letter-spacing: -0.02em;
+    }
+    .logo span { color: var(--accent); }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      margin-left: 1.5rem;
+      font-size: 0.95rem;
+    }
+    nav a:hover { color: var(--text); }
+    main { max-width: 960px; margin: 0 auto; padding: 3rem 1.5rem 5rem; }
+    h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2.4rem, 6vw, 3.6rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+    .sub {
+      font-size: 1.15rem;
+      color: var(--muted);
+      max-width: 620px;
+      margin-bottom: 2rem;
+    }
+    .cta-row {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-bottom: 3.5rem;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.4rem;
+      border-radius: 8px;
+      font-weight: 600;
+      text-decoration: none;
+      font-size: 0.95rem;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+      box-shadow: 0 4px 14px rgba(255,77,77,0.25);
+    }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    section { margin-bottom: 3.5rem; }
+    h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 1.6rem;
+      margin-bottom: 1rem;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+    .card h3 { font-size: 1.05rem; margin-bottom: 0.4rem; }
+    .card p { color: var(--muted); font-size: 0.92rem; }
+    #preview-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-align: center;
+    }
+    #preview-box img {
+      max-width: 100%;
+      border-radius: 8px;
+      margin: 1rem 0;
+      max-height: 360px;
+      object-fit: contain;
+    }
+    .controls {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 1rem;
+    }
+    input, select {
+      background: #121216;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.55rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+    button.small {
+      background: var(--accent2);
+      color: white;
+      border: none;
+      padding: 0.55rem 1rem;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    footer a { color: var(--accent2); text-decoration: none; }
+    .hidden { display: none; }
+    .easter { position: fixed; bottom: 20px; right: 20px; background: var(--success); color: #0f0f12; padding: 0.6rem 1rem; border-radius: 8px; font-weight: 600; display: none; z-index: 100; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">Bemor<span>187</span> MemeGen</div>
+    <nav>
+      <a href="#try">Try it</a>
+      <a href="#features">Features</a>
+      <a href="https://github.com/bemor187/bemor187-memegen" target="_blank">GitHub</a>
+    </nav>
+  </header>
+
+  <main>
+    <h1>Memes that don't feel mid.</h1>
+    <p class="sub">A clean open-source meme API based on the excellent <a href="https://github.com/jacebrowning/memegen" style="color:var(--accent2)">memegen</a> foundation. Stateless, URL-driven, and ready for whatever the internet is doing right now.</p>
+
+    <div class="cta-row">
+      <a class="btn btn-primary" href="#try">Try a meme live</a>
+      <a class="btn btn-secondary" href="https://github.com/bemor187/bemor187-memegen" target="_blank">Star on GitHub</a>
+    </div>
+
+    <section id="try">
+      <h2>Try it right now</h2>
+      <div id="preview-box">
+        <p style="color:var(--muted); margin-bottom:0.5rem;">Pick a template and caption it. Powered by the public memegen API.</p>
+        <img id="meme-img" src="https://api.memegen.link/images/drake/using_the_old_api/bemor187_memegen.png" alt="Preview meme">
+        <div class="controls">
+          <select id="template">
+            <option value="drake">Drake</option>
+            <option value="both">Two Buttons</option>
+            <option value="db">Distracted Boyfriend</option>
+            <option value="fine">This is Fine</option>
+            <option value="buzz">Buzz Lightyear</option>
+          </select>
+          <input id="top" placeholder="Top text" value="using the old api">
+          <input id="bottom" placeholder="Bottom text" value="bemor187 memegen">
+          <button class="small" id="generate">Generate</button>
+        </div>
+        <p style="margin-top:0.8rem; font-size:0.85rem; color:var(--muted);" id="url-display"></p>
+      </div>
+    </section>
+
+    <section id="features">
+      <h2>What you get</h2>
+      <div class="grid">
+        <div class="card">
+          <h3>Stateless URLs</h3>
+          <p>Everything lives in the URL. No accounts, no sessions, no surprises. Just request the image.</p>
+        </div>
+        <div class="card">
+          <h3>Modern text</h3>
+          <p>Proper outlines, better wrapping, and emoji support so the caption actually looks intentional.</p>
+        </div>
+        <div class="card">
+          <h3>Custom everything</h3>
+          <p>Bring your own background, overlay, font, or color. Or stick with the classics.</p>
+        </div>
+        <div class="card">
+          <h3>Open source</h3>
+          <p>Fork it, self-host it, or just use the public API. MIT licensed.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Support the project</h2>
+      <p style="color:var(--muted); margin-bottom:1rem;">Keeping the lights on and adding new templates takes time. If this is useful, consider supporting it.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/sponsors/bemor187" target="_blank">GitHub Sponsors</a>
+        <a class="btn btn-secondary" href="https://www.buymeacoffee.com/bemor187" target="_blank">Buy me a coffee</a>
+      </div>
+      <p style="margin-top:1.5rem; color:var(--muted);">Want to contribute? Open a PR with a new template or improvement. The best memes come from the community.</p>
+    </section>
+  </main>
+
+  <footer>
+    Built by <a href="https://github.com/bemor187">bemor187</a> · Based on memegen by Jace Browning · <span id="secret-trigger">v1.0</span>
+  </footer>
+
+  <div class="easter" id="easter-toast">You found one. Nice.</div>
+
+  <script>
+    const img = document.getElementById('meme-img');
+    const tpl = document.getElementById('template');
+    const top = document.getElementById('top');
+    const bottom = document.getElementById('bottom');
+    const gen = document.getElementById('generate');
+    const urlDisplay = document.getElementById('url-display');
+    const toast = document.getElementById('easter-toast');
+
+    function encode(text) {
+      return text
+        .trim()
+        .replace(/ /g, '_')
+        .replace(/\?/g, '~q')
+        .replace(/&/g, '~a')
+        .replace(/%/g, '~p')
+        .replace(/#/g, '~h')
+        .replace(/\//g, '~s')
+        .replace(/\\/g, '~b')
+        .replace(/</g, '~l')
+        .replace(/>/g, '~g');
+    }
+
+    function generate() {
+      const t = encode(top.value || '_');
+      const b = encode(bottom.value || '_');
+      const url = `https://api.memegen.link/images/${tpl.value}/${t}/${b}.png`;
+      img.src = url;
+      urlDisplay.textContent = url;
+    }
+
+    gen.addEventListener('click', generate);
+    [top, bottom, tpl].forEach(el => el.addEventListener('change', generate));
+    [top, bottom].forEach(el => el.addEventListener('keyup', (e) => {
+      if (e.key === 'Enter') generate();
+    }));
+
+    // Easter egg 1: Konami code
+    const konami = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+    let konamiIndex = 0;
+    document.addEventListener('keydown', (e) => {
+      if (e.key === konami[konamiIndex]) {
+        konamiIndex++;
+        if (konamiIndex === konami.length) {
+          document.body.style.filter = 'hue-rotate(120deg)';
+          showToast('Konami unlocked. Colors shifted.');
+          konamiIndex = 0;
+          setTimeout(() => document.body.style.filter = '', 4000);
+        }
+      } else {
+        konamiIndex = 0;
+      }
+    });
+
+    // Easter egg 2: click the version 5 times
+    let clicks = 0;
+    document.getElementById('secret-trigger').addEventListener('click', () => {
+      clicks++;
+      if (clicks === 5) {
+        showToast('You clicked the version. Obsessed behavior.');
+        clicks = 0;
+      }
+    });
+
+    // Easter egg 3: type "rizz" anywhere
+    let buffer = '';
+    document.addEventListener('keypress', (e) => {
+      buffer += e.key.toLowerCase();
+      if (buffer.length > 8) buffer = buffer.slice(-8);
+      if (buffer.includes('rizz')) {
+        showToast('Rizz detected. Respect.');
+        buffer = '';
+      }
+    });
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.style.display = 'block';
+      setTimeout(() => toast.style.display = 'none', 2800);
+    }
+
+    generate();
+  </script>
+</body>
+</html>
