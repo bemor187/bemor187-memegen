@@ -162,6 +162,14 @@
     }
     footer a { color: var(--accent2); text-decoration: none; }
     .hidden { display: none; }
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
     .easter { position: fixed; bottom: 20px; right: 20px; background: var(--success); color: #0f0f12; padding: 0.6rem 1rem; border-radius: 8px; font-weight: 600; display: none; z-index: 100; }
   </style>
 </head>
@@ -171,7 +179,7 @@
     <nav>
       <a href="#try">Try it</a>
       <a href="#features">Features</a>
-      <a href="https://github.com/bemor187/bemor187-memegen" target="_blank">GitHub</a>
+      <a href="https://github.com/bemor187/bemor187-memegen" target="_blank" rel="noopener">GitHub</a>
     </nav>
   </header>
 
@@ -181,7 +189,7 @@
 
     <div class="cta-row">
       <a class="btn btn-primary" href="#try">Try a meme live</a>
-      <a class="btn btn-secondary" href="https://github.com/bemor187/bemor187-memegen" target="_blank">Star on GitHub</a>
+      <a class="btn btn-secondary" href="https://github.com/bemor187/bemor187-memegen" target="_blank" rel="noopener">Star on GitHub</a>
     </div>
 
     <section id="try">
@@ -190,6 +198,7 @@
         <p style="color:var(--muted); margin-bottom:0.5rem;">Pick a template and caption it. Powered by the public memegen API.</p>
         <img id="meme-img" src="https://api.memegen.link/images/drake/using_the_old_api/bemor187_memegen.png" alt="Preview meme">
         <div class="controls">
+          <label class="visually-hidden" for="template">Template</label>
           <select id="template">
             <option value="drake">Drake</option>
             <option value="both">Two Buttons</option>
@@ -197,7 +206,9 @@
             <option value="fine">This is Fine</option>
             <option value="buzz">Buzz Lightyear</option>
           </select>
+          <label class="visually-hidden" for="top">Top text</label>
           <input id="top" placeholder="Top text" value="using the old api">
+          <label class="visually-hidden" for="bottom">Bottom text</label>
           <input id="bottom" placeholder="Bottom text" value="bemor187 memegen">
           <button class="small" id="generate">Generate</button>
         </div>
@@ -231,8 +242,8 @@
       <h2>Support the project</h2>
       <p style="color:var(--muted); margin-bottom:1rem;">Keeping the lights on and adding new templates takes time. If this is useful, consider supporting it.</p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="https://github.com/sponsors/bemor187" target="_blank">GitHub Sponsors</a>
-        <a class="btn btn-secondary" href="https://www.buymeacoffee.com/bemor187" target="_blank">Buy me a coffee</a>
+        <a class="btn btn-primary" href="https://github.com/sponsors/bemor187" target="_blank" rel="noopener">GitHub Sponsors</a>
+        <a class="btn btn-secondary" href="https://www.buymeacoffee.com/bemor187" target="_blank" rel="noopener">Buy me a coffee</a>
       </div>
       <p style="margin-top:1.5rem; color:var(--muted);">Want to contribute? Open a PR with a new template or improvement. The best memes come from the community.</p>
     </section>
@@ -256,7 +267,8 @@
     function encode(text) {
       return text
         .trim()
-        .replace(/ /g, '_')
+        .replace(/_/g, '__')
+        .replace(/-/g, '--')
         .replace(/\?/g, '~q')
         .replace(/&/g, '~a')
         .replace(/%/g, '~p')
@@ -264,7 +276,10 @@
         .replace(/\//g, '~s')
         .replace(/\\/g, '~b')
         .replace(/</g, '~l')
-        .replace(/>/g, '~g');
+        .replace(/>/g, '~g')
+        .replace(/ /g, '_')
+        .replace(/\n/g, '~n')
+        .replace(/"/g, "''");
     }
 
     function generate() {
@@ -275,16 +290,28 @@
       urlDisplay.textContent = url;
     }
 
+    img.addEventListener('load', () => {
+      urlDisplay.textContent = img.src;
+    });
+    img.addEventListener('error', () => {
+      urlDisplay.textContent = "Couldn't load that meme. Try another template or shorter text.";
+    });
+
     gen.addEventListener('click', generate);
     [top, bottom, tpl].forEach(el => el.addEventListener('change', generate));
     [top, bottom].forEach(el => el.addEventListener('keyup', (e) => {
       if (e.key === 'Enter') generate();
     }));
 
+    function isFormField(target) {
+      return !!target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName);
+    }
+
     // Easter egg 1: Konami code
     const konami = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
     let konamiIndex = 0;
     document.addEventListener('keydown', (e) => {
+      if (isFormField(e.target)) return;
       if (e.key === konami[konamiIndex]) {
         konamiIndex++;
         if (konamiIndex === konami.length) {
@@ -311,6 +338,7 @@
     // Easter egg 3: type "rizz" anywhere
     let buffer = '';
     document.addEventListener('keypress', (e) => {
+      if (isFormField(e.target)) return;
       buffer += e.key.toLowerCase();
       if (buffer.length > 8) buffer = buffer.slice(-8);
       if (buffer.includes('rizz')) {
